@@ -66,9 +66,14 @@ export const AuthProvider = ({ children }) => {
 
   // Load user
   const loadUser = async () => {
-    if (localStorage.token) {
-      setAuthToken(localStorage.token);
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      dispatch({ type: 'AUTH_ERROR' });
+      return;
     }
+
+    setAuthToken(token);
 
     try {
       const res = await axios.get('/api/auth/me');
@@ -77,6 +82,9 @@ export const AuthProvider = ({ children }) => {
         payload: res.data
       });
     } catch (err) {
+      // Clear invalid token
+      localStorage.removeItem('token');
+      setAuthToken(null);
       dispatch({ type: 'AUTH_ERROR' });
     }
   };
